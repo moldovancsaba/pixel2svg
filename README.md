@@ -240,7 +240,6 @@ usually do. If you run it yourself, your images stay on your computer.
 | `API.md` | API documentation |
 | `test_converter.py`, `test_app.py` | Tests |
 | `docs/` | Images used in this README |
-| `samples/` | Artwork the author tests with. Not covered by the licence |
 
 ## Contributing
 
@@ -261,5 +260,4 @@ change `converter.py`, also convert an image or two and look at the result.
 ## Licence
 
 [MIT](LICENSE): you may use, copy, change and share it, including commercially, as long as
-you keep the copyright notice. The libraries it uses have their own licences. The files in
-`samples/` are not covered.
+you keep the copyright notice. The libraries it uses have their own licences.

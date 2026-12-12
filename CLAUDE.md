@@ -16,7 +16,8 @@ Track work as items on it. Never create a second board.
 - `API.md`: the API documentation, also shown at `/docs`. Document the API only here
 - `static/index.html`: the page
 - `test_converter.py`, `test_app.py`: tests
-- `samples/reference.png`: real artwork to check changes against (solid white background)
+- `docs/`: images used in the README
+- `samples/`: the owner's test artwork, kept on their computer and never committed
 
 Start the service with `./run.sh`.
 
@@ -27,11 +28,13 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 .venv/bin/python -m unittest
 ```
 
-After changing `converter.py`, also convert the sample and look at the result:
+After changing `converter.py`, also convert an image and look at the result:
 
 ```sh
-.venv/bin/python converter.py samples/reference.png /tmp/reference.svg --cut-background
+.venv/bin/python converter.py docs/example.png /tmp/example.svg
 ```
+
+If `samples/reference.png` exists, convert it too, with `--cut-background`.
 
 ## Rules
 
