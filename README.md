@@ -159,9 +159,9 @@ A new site is open to anyone who knows its address, and their use counts against
 account.
 
 - **Limit how often one visitor can convert.** On Vercel, open your project, then
-  **Firewall → Rules → New Rule**. Set the condition to method equals `POST`, the action to
-  **Rate Limit**, for example 10 requests in 60 seconds per IP address, then publish.
-  Vercel may charge for this.
+  **Firewall → Configure → + New Rule**. Set the condition to method equals `POST`, the action to
+  **Rate Limit**, for example 10 requests in 60 seconds per IP address, then save the rule,
+  choose **Review Changes** and **Publish**. Vercel may charge for this.
 - **Or require a key:** set `API_KEYS` (see [Configuration](#configuration)).
 
 ### 4. Make it yours

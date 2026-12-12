@@ -10,7 +10,7 @@ Date: 2026-12-12
 - Hosted on Vercel, team `narimato`, project `pixel2svg`. A push to `main` deploys to
   production.
 - Rate limit: 10 conversions a minute per IP address. It is the Vercel Firewall rule
-  "Limit conversions" (project → Firewall → Rules), which counts every `POST`. Change or
+  "Limit conversions" (project → Firewall → Configure), which counts every `POST`. Change or
   switch it off there. Vercel bills it per allowed request (under $1 per million).
 - No API key is set on the live site.
 - Called png2svg until 2026-12-12. The old address <https://png2svg-psi.vercel.app> and the
