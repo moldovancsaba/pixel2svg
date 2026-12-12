@@ -19,16 +19,16 @@ If your image has a solid background instead of transparency, tick **Remove
 plain background**. It removes only the area that touches the image edges, so
 white details inside the artwork stay.
 
-## HTTP API
+## API
+
+Other services call `POST /api/v1/convert`:
 
 ```sh
-curl -F file=@logo.png "http://127.0.0.1:8000/convert?colors=16" -o logo.svg
+curl -f -F file=@logo.png "https://pixel2svg-app.vercel.app/api/v1/convert" -o logo.svg
 ```
 
-`colors` (1–64, default 16) is the most colour layers to produce. Add
-`&cut_background=true` to remove a plain background. Errors come
-back as JSON with a `detail` message: 413 for files over 20 MB (4 MB on the live
-site), 422 for files that cannot be converted.
+Full documentation is in [API.md](API.md), and interactive at
+<https://pixel2svg-app.vercel.app/docs>.
 
 ## Without the server
 
@@ -43,8 +43,8 @@ site), 422 for files that cannot be converted.
 - Gradients and soft shadows become stepped bands of flat colour.
 - Photos convert, but give very large files.
 - Inputs are limited to 4096 × 4096 pixels.
-- `./run.sh` listens on this computer only. The live site is public, with no login or
-  rate limit.
+- `./run.sh` listens on this computer only. The live site is public, with no
+  rate limit, and no API key unless `API_KEYS` is set (see [API.md](API.md)).
 
 ## Deploy
 

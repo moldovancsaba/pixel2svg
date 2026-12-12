@@ -41,6 +41,7 @@
   <figure><div class="canvas"><img id="before" alt="Original image"></div><figcaption>Original</figcaption></figure>
   <figure><div class="canvas"><img id="after" alt="Traced SVG"></div><figcaption>SVG</figcaption></figure>
 </div>
+<p><a href="docs">API documentation</a></p>
 <script>
   const $ = id => document.getElementById(id);
   let source = null, latest = 0;
@@ -49,6 +50,22 @@
     if (img.src) URL.revokeObjectURL(img.src);
     if (blob) img.src = URL.createObjectURL(blob);
     else img.removeAttribute("src");
+  }
+
+  async function post(query, body) {
+    const send = () => {
+      const key = localStorage.getItem("pixel2svgKey");
+      return fetch("api/v1/convert?" + query, { method: "POST", body, headers: key ? { "X-API-Key": key } : {} });
+    };
+    let response = await send();
+    if (response.status === 401) {  // the operator has turned API keys on
+      const key = prompt("API key");
+      if (key) {
+        localStorage.setItem("pixel2svgKey", key.trim());
+        response = await send();
+      }
+    }
+    return response;
   }
 
   async function run() {
@@ -60,7 +77,7 @@
     body.append("file", source);
     try {
       const query = "colors=" + $("colors").value + "&cut_background=" + $("cut").checked;
-      const response = await fetch("convert?" + query, { method: "POST", body });
+      const response = await post(query, body);
       if (!response.ok) {
         const detail = (await response.json().catch(() => ({}))).detail;
         const fallback = response.status === 413 ? "File is too large." : "Conversion failed (" + response.status + ").";

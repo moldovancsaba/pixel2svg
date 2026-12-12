@@ -12,9 +12,10 @@ Track work as items on it. Never create a second board.
 ## Code
 
 - `converter.py`: the conversion, also a command line tool
-- `app.py`: the web service (`POST /convert`)
+- `app.py`: the web service and API (`POST /api/v1/convert`)
+- `API.md`: the API documentation, also shown at `/docs`. Document the API only here
 - `static/index.html`: the page
-- `test_converter.py`: tests
+- `test_converter.py`, `test_app.py`: tests
 - `samples/reference.png`: real artwork to check changes against (solid white background)
 
 Start the service with `./run.sh`.
