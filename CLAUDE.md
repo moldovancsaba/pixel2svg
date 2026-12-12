@@ -1,4 +1,4 @@
-# png2svg
+# pixel2svg
 
 A local web service that converts PNG, JPEG and WebP images to SVG made of cubic Bézier paths and
 keeps transparency.
@@ -6,7 +6,7 @@ keeps transparency.
 ## Tracking
 
 One board is the single source of truth:
-[{png2svg} - From IDEA to LIVE](https://github.com/users/moldovancsaba/projects/81).
+[{pixel2svg} - From IDEA to LIVE](https://github.com/users/moldovancsaba/projects/81).
 Track work as items on it. Never create a second board.
 
 ## Code

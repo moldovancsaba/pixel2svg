@@ -7,3 +7,4 @@
 - Optional removal of a plain background.
 - Deployed to Vercel. Uploads there are limited to 4 MB.
 - Accepts JPEG and WebP as well as PNG, and turns phone photos the right way up.
+- Renamed from png2svg to pixel2svg.

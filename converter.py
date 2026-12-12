@@ -319,7 +319,7 @@ def _paint(color: np.ndarray) -> str:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Transparent PNG to Bezier SVG.")
+    parser = argparse.ArgumentParser(description="PNG, JPEG or WebP image to Bezier SVG.")
     parser.add_argument("input")
     parser.add_argument("output")
     parser.add_argument("colors", nargs="?", type=int, default=16)

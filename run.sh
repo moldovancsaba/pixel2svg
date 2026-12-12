@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start png2svg on http://127.0.0.1:8000 (set PORT to use another port).
+# Start pixel2svg on http://127.0.0.1:8000 (set PORT to use another port).
 set -e
 cd "$(dirname "$0")"
 

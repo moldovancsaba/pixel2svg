@@ -4,8 +4,11 @@ Date: 2026-12-12
 
 ## State
 
-First version, live at <https://png2svg-psi.vercel.app> (Vercel team `narimato`, project
-`png2svg`). Every push to `main` deploys to production. `./run.sh` runs it locally.
+First version, live at <https://pixel2svg-app.vercel.app> (Vercel team `narimato`, project
+`pixel2svg`). Every push to `main` deploys to production. `./run.sh` runs it locally.
+
+Called png2svg until 2026-12-12. The old address, <https://png2svg-psi.vercel.app>, was
+left in place.
 
 ## Known limits
 

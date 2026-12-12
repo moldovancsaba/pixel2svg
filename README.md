@@ -1,9 +1,9 @@
-# png2svg
+# pixel2svg
 
 Converts PNG, JPEG and WebP images to SVG made of cubic Bézier paths. It keeps
 transparency, including half-transparent areas, and groups shapes by colour.
 
-Live at <https://png2svg-psi.vercel.app>. Uploads there are limited to 4 MB.
+Live at <https://pixel2svg-app.vercel.app>. Uploads there are limited to 4 MB.
 
 ## Run
 
@@ -49,7 +49,7 @@ site), 422 for files that cannot be converted.
 ## Deploy
 
 Every push to `main` deploys to production on Vercel (team `narimato`, project
-`png2svg`).
+`pixel2svg`).
 
 ## Tests
 

@@ -13,7 +13,7 @@ MAX_MB = 4 if os.getenv("VERCEL") else 20
 MAX_BYTES = MAX_MB * 1024 * 1024
 PAGE = Path(__file__).parent / "static" / "index.html"
 
-app = FastAPI(title="png2svg")
+app = FastAPI(title="pixel2svg")
 
 
 @app.get("/", include_in_schema=False)
