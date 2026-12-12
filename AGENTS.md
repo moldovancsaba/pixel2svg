@@ -1,6 +1,6 @@
 # png2svg
 
-A local web service that converts PNG images to SVG made of cubic Bézier paths and
+A local web service that converts PNG, JPEG and WebP images to SVG made of cubic Bézier paths and
 keeps transparency.
 
 ## Tracking

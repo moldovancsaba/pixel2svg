@@ -1,6 +1,6 @@
 # png2svg
 
-Converts transparent PNG images to SVG made of cubic Bézier paths. It keeps
+Converts PNG, JPEG and WebP images to SVG made of cubic Bézier paths. It keeps
 transparency, including half-transparent areas, and groups shapes by colour.
 
 Live at <https://png2svg-psi.vercel.app>. Uploads there are limited to 4 MB.
@@ -13,7 +13,7 @@ Needs [uv](https://docs.astral.sh/uv/), or Python 3.12 or newer.
 ./run.sh
 ```
 
-Open <http://127.0.0.1:8000>, drop in a PNG and download the SVG.
+Open <http://127.0.0.1:8000>, drop in an image and download the SVG.
 
 If your image has a solid background instead of transparency, tick **Remove
 plain background**. It removes only the area that touches the image edges, so

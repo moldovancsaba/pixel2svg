@@ -26,8 +26,8 @@
 <body>
 <h1>PNG to Bézier SVG</h1>
 <label id="drop">
-  Drop a transparent PNG here, or click to choose one
-  <input id="file" type="file" accept="image/png">
+  Drop a PNG, JPEG or WebP image here, or click to choose one
+  <input id="file" type="file" accept="image/png,image/jpeg,image/webp">
 </label>
 <div class="controls">
   <label for="colors">Max colours</label>
@@ -38,12 +38,12 @@
 </div>
 <p id="status" role="status"></p>
 <div class="views">
-  <figure><div class="canvas"><img id="before" alt="Original PNG"></div><figcaption>Original</figcaption></figure>
+  <figure><div class="canvas"><img id="before" alt="Original image"></div><figcaption>Original</figcaption></figure>
   <figure><div class="canvas"><img id="after" alt="Traced SVG"></div><figcaption>SVG</figcaption></figure>
 </div>
 <script>
   const $ = id => document.getElementById(id);
-  let png = null, latest = 0;
+  let source = null, latest = 0;
 
   function show(img, blob) {
     if (img.src) URL.revokeObjectURL(img.src);
@@ -52,12 +52,12 @@
   }
 
   async function run() {
-    if (!png) return;
+    if (!source) return;
     const request = ++latest;
     $("status").textContent = "Tracing…";
     $("download").removeAttribute("href");
     const body = new FormData();
-    body.append("file", png);
+    body.append("file", source);
     try {
       const query = "colors=" + $("colors").value + "&cut_background=" + $("cut").checked;
       const response = await fetch("convert?" + query, { method: "POST", body });
@@ -70,8 +70,8 @@
       if (request !== latest) return;  // a newer file or setting is on its way
       show($("after"), svg);
       $("download").href = $("after").src;
-      $("download").download = png.name.replace(/\.png$/i, "") + ".svg";
-      $("status").textContent = png.name + " → SVG, " + Math.ceil(svg.size / 1024) + " KB";
+      $("download").download = source.name.replace(/\.(png|jpe?g|webp)$/i, "") + ".svg";
+      $("status").textContent = source.name + " → SVG, " + Math.ceil(svg.size / 1024) + " KB";
     } catch (error) {
       if (request !== latest) return;
       show($("after"), null);
@@ -81,7 +81,7 @@
 
   function open(file) {
     if (!file) return;
-    png = file;
+    source = file;
     show($("before"), file);
     run();
   }

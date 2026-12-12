@@ -1,4 +1,4 @@
-"""Transparent PNG -> cubic Bezier SVG.
+"""PNG, JPEG or WebP -> cubic Bezier SVG, keeping transparency.
 
 The tracer (vtracer) is poor with partial alpha: soft edges turn ragged and
 translucent areas turn solid. So the image is first reduced here to a few flat
@@ -13,7 +13,7 @@ import sys
 
 import numpy as np
 import vtracer
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 
 MAX_PIXELS = 4096 * 4096
 MAX_COLORS = 64
@@ -28,12 +28,12 @@ class ConversionError(ValueError):
     """The input cannot be converted; the message is safe to show to a user."""
 
 
-def convert(png: bytes, colors: int = 16, cut_background: bool = False) -> str:
-    """Return an SVG for the PNG, using at most `colors` colour layers.
+def convert(data: bytes, colors: int = 16, cut_background: bool = False) -> str:
+    """Return an SVG for the image, using at most `colors` colour layers.
 
     With `cut_background`, a plain background around the artwork is removed first.
     """
-    image = _load(png)
+    image = _load(data)
     if cut_background:
         image = _cut_background(image)
     width, height = image.size
@@ -64,12 +64,13 @@ def convert(png: bytes, colors: int = 16, cut_background: bool = False) -> str:
     )
 
 
-def _load(png: bytes) -> Image.Image:
+def _load(data: bytes) -> Image.Image:
     try:
-        image = Image.open(io.BytesIO(png), formats=["PNG"])
+        image = Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"])
         too_large = image.width * image.height > MAX_PIXELS
         if not too_large:
             image.load()
+            image = ImageOps.exif_transpose(image)  # phone photos are often stored turned
             if image.mode.startswith("I"):  # 16-bit grey: convert() would clip it
                 grey = np.asarray(image)
                 clear = grey == image.info.get("transparency", -1)
@@ -77,7 +78,7 @@ def _load(png: bytes) -> Image.Image:
                 image = Image.fromarray(pair.astype(np.uint8))
             image = image.convert("RGBA")
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-        raise ConversionError("Not a readable PNG file.") from error
+        raise ConversionError("Not a readable PNG, JPEG or WebP image.") from error
     if too_large:
         raise ConversionError("Image is too large (limit is 4096 x 4096).")
     return image

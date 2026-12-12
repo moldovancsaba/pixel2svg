@@ -1,4 +1,4 @@
-"""Web service: upload a transparent PNG, get back a Bezier SVG."""
+"""Web service: upload a PNG, JPEG or WebP image, get back a Bezier SVG."""
 
 import os
 from pathlib import Path

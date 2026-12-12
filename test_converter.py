@@ -83,6 +83,18 @@ class ConvertTest(unittest.TestCase):
         self.assertGreater(out[500, 200:1800, 3].mean(), 250)
         self.assertGreater(out[1050, 996:1005, 3].max(), 250)
 
+    def test_reads_jpeg_the_way_up_it_was_taken(self):
+        image = Image.new("RGB", (200, 100), "white")
+        ImageDraw.Draw(image).rectangle((20, 20, 80, 80), fill=(20, 40, 90))
+        turned = Image.Exif()
+        turned[274] = 6  # show rotated a quarter turn clockwise
+        buffer = io.BytesIO()
+        image.save(buffer, "JPEG", quality=85, exif=turned)
+        out = render(convert(buffer.getvalue(), cut_background=True))
+        self.assertEqual(out.shape[:2], (200, 100))
+        self.assertEqual(out[50, 50, 3], 255)  # the square moved to the top
+        self.assertEqual(out[150, 50, 3], 0)
+
     def test_rejects_bad_input(self):
         for data in (b"junk", png(Image.new("RGBA", (10, 10)))):
             with self.assertRaises(ConversionError):
