@@ -5,7 +5,7 @@ transparency.
 
 | | |
 |---|---|
-| Base URL | `https://pixel2svg-app.vercel.app` |
+| Base URL | `https://pixel2svg-app.vercel.app`, or your own address if you host a copy |
 | Interactive reference | [`/docs`](https://pixel2svg-app.vercel.app/docs) or [`/redoc`](https://pixel2svg-app.vercel.app/redoc) |
 | OpenAPI specification (for client generators) | [`/openapi.json`](https://pixel2svg-app.vercel.app/openapi.json) |
 
