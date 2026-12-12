@@ -117,3 +117,7 @@ def convert_image(
         raise HTTPException(422, str(error)) from error
     # Sent in pieces: Vercel caps the size of a response that is not streamed.
     return SVGResponse(svg[i : i + 65536] for i in range(0, len(svg), 65536))
+
+
+# The old address. Pages opened before /api/v1 existed, and early callers, still use it.
+app.post("/convert", include_in_schema=False, dependencies=[Depends(check_key)])(convert_image)

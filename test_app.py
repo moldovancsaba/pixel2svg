@@ -56,6 +56,13 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.post(headers={"Authorization": "Bearer first"}).status_code, 200)
         self.assertEqual(self.client.get("/api/v1/health").json(), {"status": "ok"})
 
+    def test_old_address_still_works_but_is_not_advertised(self):
+        files = {"file": ("a.png", square())}
+        self.assertEqual(self.client.post("/convert", files=files).status_code, 200)
+        os.environ["API_KEYS"] = "first"
+        self.assertEqual(self.client.post("/convert", files=files).status_code, 401)
+        self.assertNotIn("/convert", self.client.get("/openapi.json").json()["paths"])
+
     def test_publishes_its_specification(self):
         spec = self.client.get("/openapi.json").json()
         convert = spec["paths"]["/api/v1/convert"]["post"]
