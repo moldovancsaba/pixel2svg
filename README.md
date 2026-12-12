@@ -3,6 +3,8 @@
 Converts transparent PNG images to SVG made of cubic Bézier paths. It keeps
 transparency, including half-transparent areas, and groups shapes by colour.
 
+Live at <https://png2svg-psi.vercel.app>. Uploads there are limited to 4 MB.
+
 ## Run
 
 Needs [uv](https://docs.astral.sh/uv/), or Python 3.12 or newer.
@@ -25,8 +27,8 @@ curl -F file=@logo.png "http://127.0.0.1:8000/convert?colors=16" -o logo.svg
 
 `colors` (1–64, default 16) is the most colour layers to produce. Add
 `&cut_background=true` to remove a plain background. Errors come
-back as JSON with a `detail` message: 413 for files over 20 MB, 422 for files
-that cannot be converted.
+back as JSON with a `detail` message: 413 for files over 20 MB (4 MB on the live
+site), 422 for files that cannot be converted.
 
 ## Without the server
 
@@ -41,7 +43,13 @@ that cannot be converted.
 - Gradients and soft shadows become stepped bands of flat colour.
 - Photos convert, but give very large files.
 - Inputs are limited to 4096 × 4096 pixels.
-- There is no login or rate limit, so it listens on this computer only.
+- `./run.sh` listens on this computer only. The live site is public, with no login or
+  rate limit.
+
+## Deploy
+
+Every push to `main` deploys to production on Vercel (team `narimato`, project
+`png2svg`).
 
 ## Tests
 

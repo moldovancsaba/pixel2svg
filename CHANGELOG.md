@@ -5,3 +5,4 @@
 - First version: web page, HTTP API and command line tool.
 - Keeps transparency, including half-transparent areas.
 - Optional removal of a plain background.
+- Deployed to Vercel. Uploads there are limited to 4 MB.

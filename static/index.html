@@ -63,7 +63,8 @@
       const response = await fetch("convert?" + query, { method: "POST", body });
       if (!response.ok) {
         const detail = (await response.json().catch(() => ({}))).detail;
-        throw new Error(typeof detail === "string" ? detail : "Conversion failed (" + response.status + ").");
+        const fallback = response.status === 413 ? "File is too large." : "Conversion failed (" + response.status + ").";
+        throw new Error(typeof detail === "string" ? detail : fallback);
       }
       const svg = await response.blob();
       if (request !== latest) return;  // a newer file or setting is on its way

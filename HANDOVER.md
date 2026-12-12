@@ -4,7 +4,8 @@ Date: 2026-12-12
 
 ## State
 
-First version, working on the owner's Mac. Not deployed anywhere.
+First version, live at <https://png2svg-psi.vercel.app> (Vercel team `narimato`, project
+`png2svg`). Every push to `main` deploys to production. `./run.sh` runs it locally.
 
 ## Known limits
 
@@ -12,8 +13,10 @@ First version, working on the owner's Mac. Not deployed anywhere.
 - Photos give very large files.
 - Lines 1 px wide can be lost when their edges are soft.
 - Large or noisy images can take tens of seconds and close to 2 GB of memory.
-- There is no login or rate limit, so it listens on 127.0.0.1 only. It needs both before
-  going online.
+- The live site is public, with no login or rate limit: anyone with the address can use
+  it, and the usage counts against the Vercel account.
+- On the live site uploads are limited to 4 MB, because Vercel refuses requests over
+  4.5 MB. Locally the limit is 20 MB.
 
 ## Next
 
