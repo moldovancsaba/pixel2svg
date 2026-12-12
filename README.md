@@ -6,7 +6,9 @@ function.
 
 **[Try it online](https://pixel2svg-app.vercel.app)** ·
 **[API documentation](https://pixel2svg-app.vercel.app/docs)** ·
-**[API guide](API.md)**
+**[API guide](API.md)** ·
+**[Architecture](ARCHITECTURE.md)** ·
+**[Known limits and fixed bugs](KNOWN-ISSUES.md)**
 
 ![The pixel2svg web page, showing a rocket sticker and its SVG side by side](docs/screenshot.jpg)
 
@@ -23,7 +25,7 @@ function.
 - [What to expect](#what-to-expect)
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
-- [Project layout](#project-layout)
+- [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Licence](#licence)
 
@@ -54,7 +56,7 @@ It works best on logos, icons, stickers, lettering and flat illustrations.
    - **Remove plain background**: for images on a solid backdrop, such as product photos.
 4. Press **Download SVG**.
 
-Uploads to the online version are limited to 4 MB.
+The online version has [size limits](KNOWN-ISSUES.md#limits).
 
 ## Run it on your computer
 
@@ -85,8 +87,6 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m uvicorn app:app
 ```
-
-Run locally, the upload limit is 20 MB.
 
 ## Command line and Python
 
@@ -174,8 +174,8 @@ pip install -r requirements.txt
 uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
-Put it behind HTTPS and set `API_KEYS`. The largest images can use close to 2 GB of
-memory.
+Put it behind HTTPS and set `API_KEYS`. Check the
+[memory needed for large images](KNOWN-ISSUES.md#speed-and-memory).
 
 ## Configuration
 
@@ -186,30 +186,21 @@ Set these as environment variables. The app does not read `.env` files;
 |---|---|---|
 | `PORT` | `8000` | Port used by `run.sh`. |
 | `API_KEYS` | empty | Secret keys, separated by commas. When set, converting needs one of them, and the web page asks for it. `openssl rand -hex 32` makes a good key. |
-| `VERCEL` | set by Vercel | Lowers the upload limit to 4 MB. You don't need to set it. |
+| `VERCEL` | set by Vercel | Lowers the [upload limit](KNOWN-ISSUES.md#input). You don't need to set it. |
 
 On Vercel, add `API_KEYS` under **Settings → Environment Variables**, then redeploy.
 
 ## How it works
 
-1. Reads the image and turns it upright.
-2. If asked, removes the plain background that reaches the edges.
-3. Picks the main colours, together with how transparent they are.
-4. Enlarges small images first, so that the curves come out smooth.
-5. Assigns every pixel to a colour and cleans up the blended pixels along edges.
-6. Traces each colour layer into cubic Bézier curves with
-   [VTracer](https://github.com/visioncortex/vtracer).
-7. Writes one SVG group per colour, with its opacity.
+pixel2svg reduces the image to a few flat colour layers, then traces each layer into cubic
+Bézier curves with [VTracer](https://github.com/visioncortex/vtracer).
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the steps, the files and how it is deployed.
 
 ## What to expect
 
-- Gradients, soft shadows and textures become bands of flat colour.
-- Photos convert, but give SVG files of a megabyte or more.
-- Lines 1 pixel wide with soft edges can be lost.
-- Background that is fully enclosed by the artwork, and shadows, are not removed.
-- Images are limited to 4096 × 4096 pixels.
-- Large or detailed images can take 15 seconds or more.
-- There is no rate limit.
+It suits logos, icons and flat illustrations. Gradients and photos come out as bands of
+flat colour, in large files. Read [Known limits and fixed bugs](KNOWN-ISSUES.md) before you
+rely on it.
 
 ## Privacy
 
@@ -222,7 +213,7 @@ usually do. If you run it yourself, your images stay on your computer.
 | You see | What to do |
 |---|---|
 | `Not a readable PNG, JPEG or WebP image.` | The file is another format, such as HEIC, GIF or AVIF, or is damaged. Save it as PNG or JPEG first. |
-| `File is larger than 4 MB.` | Shrink the image, or run the app locally, where the limit is 20 MB. |
+| `File is larger than 4 MB.` | Shrink the image, or run the app yourself, which [accepts larger files](KNOWN-ISSUES.md#input). |
 | `Image is too large (limit is 4096 x 4096).` | Scale the image down. |
 | `Nothing to trace: the image is fully transparent.` | Check the file. If you ticked **Remove plain background**, untick it: the image may be one plain colour. |
 | Flat bands where you expected smooth shading | That is how tracing works. Raise **Max colours**. |
@@ -230,22 +221,21 @@ usually do. If you run it yourself, your images stay on your computer.
 | `./run.sh` fails while installing | Install [uv](https://docs.astral.sh/uv/), or make sure `python3` is 3.12 or newer. |
 | `Address already in use` | Choose another port: `PORT=8001 ./run.sh`. |
 
-## Project layout
+## Documentation
 
-| File | Purpose |
+| Document | What is in it |
 |---|---|
-| `converter.py` | The conversion, also the command line tool |
-| `app.py` | The web service and API |
-| `static/index.html` | The web page |
-| `API.md` | API documentation |
-| `test_converter.py`, `test_app.py` | Tests |
-| `docs/` | Images used in this README |
+| [API.md](API.md) | How other programs use the API |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The files, the conversion steps, deployment and design rules |
+| [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Limits, and bugs that were fixed |
+| [CHANGELOG.md](CHANGELOG.md) | What changed |
+| [HANDOVER.md](HANDOVER.md) | The current state of the live site |
 
 ## Contributing
 
 Bug reports and improvements are welcome. Open an
 [issue](https://github.com/moldovancsaba/pixel2svg/issues), or fork the project, make your
-change on a branch and open a pull request.
+change on a branch and open a pull request. The open issues are the list of work to do.
 
 Run the tests first:
 

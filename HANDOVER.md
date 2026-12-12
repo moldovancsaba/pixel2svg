@@ -4,24 +4,19 @@ Date: 2026-12-12
 
 ## State
 
-First version, live at <https://pixel2svg-app.vercel.app> (Vercel team `narimato`, project
-`pixel2svg`). Every push to `main` deploys to production. `./run.sh` runs it locally.
+- Live at <https://pixel2svg-app.vercel.app>: web page and API (`/api/v1`, see
+  [API.md](API.md)). The command line tool works from a copy of the repository.
+- The repository is public, under the MIT licence.
+- Hosted on Vercel, team `narimato`, project `pixel2svg`. A push to `main` deploys to
+  production.
+- No API key is set on the live site, and there is no rate limit.
+- Called png2svg until 2026-12-12. The old address <https://png2svg-psi.vercel.app> and the
+  old `/convert` path still work.
+- The owner's test artwork, `samples/reference.png`, is only on the owner's computer.
 
-Called png2svg until 2026-12-12. The old address, <https://png2svg-psi.vercel.app>, was
-left in place.
+## Where to look
 
-## Known limits
-
-- Gradients, shading and textures become flat colour bands.
-- Photos give very large files.
-- Lines 1 px wide can be lost when their edges are soft.
-- Large or noisy images can take tens of seconds and close to 2 GB of memory.
-- The live site and API are public, with no rate limit: anyone with the address can use
-  them, and the usage counts against the Vercel account. API keys are built in but off
-  until `API_KEYS` is set.
-- On the live site uploads are limited to 4 MB, because Vercel refuses requests over
-  4.5 MB. Locally the limit is 20 MB.
-
-## Next
-
-Nothing is scheduled. New work goes on the board.
+- How it works: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Limits and fixed bugs: [KNOWN-ISSUES.md](KNOWN-ISSUES.md)
+- Open work: [issues](https://github.com/moldovancsaba/pixel2svg/issues) and the owner's
+  project board

@@ -85,12 +85,8 @@ Authorization: Bearer YOUR_KEY
 A missing or wrong key gets `401`. A key used in browser code is visible to anyone using
 that page, so call the API from your server if the key must stay secret.
 
-### Turning keys on (operator)
-
-Set the environment variable `API_KEYS` to one or more secret keys, separated by commas.
-On Vercel: project `pixel2svg` → Settings → Environment Variables, add `API_KEYS` for
-Production, then redeploy. `openssl rand -hex 32` makes a good key. The web page asks for a
-key the first time it needs one.
+Whoever hosts the service turns keys on: see
+[Configuration](https://github.com/moldovancsaba/pixel2svg#configuration).
 
 ## Errors
 
@@ -99,16 +95,16 @@ Errors are JSON: `{"detail": "what went wrong"}`.
 | Status | Meaning |
 |---|---|
 | `401` | Keys are on and yours is missing or wrong. |
-| `413` | The file is larger than 4 MB. Above 4.5 MB the host refuses the upload itself, and the body is plain text, not JSON. |
-| `422` | Not a readable PNG, JPEG or WebP image; larger than 4096 × 4096 pixels; fully transparent; or a missing or invalid parameter. |
+| `413` | The file is larger than the upload limit. Far above it, the host refuses the upload itself, and the body is plain text, not JSON. |
+| `422` | Not a readable PNG, JPEG or WebP image; more pixels than the limit; fully transparent; or a missing or invalid parameter. |
 | `5xx` | Unexpected failure or time-out. |
 
 ## Limits and behaviour
 
-- Uploads: 4 MB on the live service (20 MB when you host it yourself), 4096 × 4096 pixels.
-- A large or detailed image can take 15 seconds or more. Allow a client time-out of 120 seconds.
-- Photos give SVG files of several megabytes. Logos, icons and flat illustrations work best.
-- There is no rate limit.
+Size limits, speed and known problems are listed in
+[Known limits and fixed bugs](https://github.com/moldovancsaba/pixel2svg/blob/main/KNOWN-ISSUES.md).
+
+- Allow a client time-out of 120 seconds.
 - `/api/v1` stays backwards compatible. A breaking change would get a new version number.
 
 ## Hosting it yourself

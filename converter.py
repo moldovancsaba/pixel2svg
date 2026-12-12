@@ -15,6 +15,8 @@ import numpy as np
 import vtracer
 from PIL import Image, ImageFilter, ImageOps
 
+# The numbers here and below were tuned by hand, mostly on flat artwork. The tests do not
+# judge looks, so after changing one, convert some images and look.
 MAX_PIXELS = 4096 * 4096
 MAX_COLORS = 64
 TRACE_SIDE = 2048  # small images are upscaled towards this, for smoother curves
@@ -46,12 +48,16 @@ def convert(data: bytes, colors: int = 16, cut_background: bool = False) -> str:
     labels = _classify(pixels, palette)
     reach = max(scale + 3, max(width, height) // 400)  # about one blurred edge
     supported = _remove_fringes(pixels, palette, labels, reach)
-    if scale > 1:  # removes slivers; at original size it would erase hairlines
+    # An odd window about one original pixel wide. It removes slivers of a wrong colour,
+    # but at original size it would erase hairlines.
+    if scale > 1:
         smoothed = Image.fromarray(labels).filter(ImageFilter.ModeFilter(scale | 1))
         labels = np.asarray(smoothed)
 
     groups = []
     for mask, color in _layers(labels, palette, supported):
+        # Drops patches under speckle x speckle pixels. Keep it low: thin slanted lines
+        # are chains of tiny patches.
         paths = _trace(mask, speckle=max(2, scale))
         if paths:
             groups.append(f"<g {_paint(color)}>\n" + "\n".join(paths) + "\n</g>")
@@ -98,11 +104,12 @@ def _cut_background(image: Image.Image) -> Image.Image:
 
     # Edge pixels are a blend of artwork and background: turn the blend into alpha,
     # judging full coverage by the strongest contrast close by.
-    def widest(values):
+    def widest(values):  # the largest value within 2 pixels
         return np.asarray(Image.fromarray(values).filter(ImageFilter.MaxFilter(5)))
 
     edge = (widest(outside.astype(np.uint8)) > 0) & ~outside
     strongest = widest(distance.astype(np.uint8))
+    # The lower bound limits how far the division below can push a colour.
     cover = np.clip(distance[edge] / np.maximum(strongest[edge], 1), 0.05, 1)
     rgb[edge] = background + (rgb[edge] - background) / cover[:, None]
     pixels[..., 3][edge] *= cover
@@ -150,13 +157,14 @@ def _palette(pixels: np.ndarray, limit: int) -> np.ndarray:
     """Pick the dominant premultiplied RGBA colours of the visible pixels."""
     # Pixels unlike their neighbours are mostly anti-aliasing, so they count less.
     step = _step(pixels)
-    visible = pixels[..., 3] >= 8
+    visible = pixels[..., 3] >= 8  # fainter than this is treated as invisible
     if not visible.any():
         raise ConversionError("Nothing to trace: the image is fully transparent.")
     colors = pixels[visible]
     flat = step[visible] <= FLAT_STEP
     weights = np.where(flat, 1.0, 0.1)
 
+    # Candidate colours: the weighted mean of each group, at 32 levels per channel.
     bins = (colors.astype(np.uint32) >> 3) @ np.array([1, 32, 1024, 32768], np.uint32)
     _, index = np.unique(bins, return_inverse=True)
     mass = np.bincount(index, weights)
@@ -169,8 +177,11 @@ def _palette(pixels: np.ndarray, limit: int) -> np.ndarray:
 
     # Take popular colours first. Photos and gradients have few popular ones, so while
     # much is still unexplained, go on with colours that are both common and far off.
+    # A colour is popular with 0.2% of the weighted pixels (at least 6), or as a small but
+    # solid feature such as a tongue: 40 solid pixels, or 0.01% in large images. The
+    # heaviest is taken first, so a low limit can leave a small area out (KNOWN-ISSUES.md).
     minimum = max(6.0, 0.002 * mass.sum())
-    detail = max(40.0, 0.0001 * len(colors))  # small features such as a tongue
+    detail = max(40.0, 0.0001 * len(colors))
     chosen = [means[mass.argmax()]]
     distance = np.linalg.norm(means - chosen[0], axis=1)
     error = _match(means, chosen[0])[0]
@@ -180,7 +191,7 @@ def _palette(pixels: np.ndarray, limit: int) -> np.ndarray:
         unexplained = far & (error > MERGE_DISTANCE)
         if popular.any():
             i = np.where(popular, mass, 0).argmax()
-        elif mass[unexplained].sum() > 0.05 * mass.sum():
+        elif mass[unexplained].sum() > 0.05 * mass.sum():  # over 5% still matches badly
             i = np.where(unexplained, mass * error**2, 0).argmax()
         else:
             break
@@ -189,7 +200,8 @@ def _palette(pixels: np.ndarray, limit: int) -> np.ndarray:
         error = np.minimum(error, _match(means, means[i])[0])
     centers = np.array(chosen)
 
-    # Refine (matters for gradients), but keep a flat colour exact where one dominates.
+    # Refine with a few rounds of k-means (matters for gradients), but where one shade
+    # holds over half of a group, keep that flat colour exact.
     for _ in range(8):
         nearest = np.stack([((means - c) ** 2).sum(1) for c in centers]).argmin(0)
         for k in range(len(centers)):
@@ -249,6 +261,8 @@ def _remove_fringes(pixels, palette, labels, reach: int) -> np.ndarray:
         nearby.append(_grow(core, reach))
         supported |= nearby[-1] & (labels == number)
 
+    # An orphan moves to the nearer end of the closest line between two colours present
+    # around it, but only if it lies close to that line.
     orphans = np.nonzero(~supported)
     values = pixels[orphans]
     present = [mask[orphans] for mask in nearby]
@@ -282,7 +296,7 @@ def _layers(labels: np.ndarray, palette: np.ndarray, supported: np.ndarray):
     """Yield (mask, colour) from the bottom layer to the top one."""
     area = np.bincount(labels.ravel(), minlength=len(palette) + 1)
     order = [int(n) for n in np.argsort(area)[::-1] if n and area[n]]
-    opaque = [n for n in order if palette[n - 1][3] >= 250]
+    opaque = [n for n in order if palette[n - 1][3] >= 250]  # nearly opaque is opaque
     # Opaque layers also cover what is stacked above them, so no hairline gaps.
     # Stray pixels only go in the bottom one, where they cannot bump an outline.
     for i, number in enumerate(opaque):
@@ -302,7 +316,7 @@ def _trace(mask: np.ndarray, speckle: int) -> list[str]:
         clustering="bw",
         mode="spline",
         filter_speckle=speckle,
-        path_precision=1,
+        path_precision=1,  # one decimal place keeps files small
         simplify=1.0,  # far fewer nodes, and easier to edit in a design tool
     )
     svg = vtracer.convert_pixels(rgba.tobytes(), mask.shape[1], mask.shape[0], config)

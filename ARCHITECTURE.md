@@ -1,0 +1,85 @@
+# Architecture
+
+One small web service around one conversion function. There is no database, no queue and
+no stored state.
+
+```mermaid
+flowchart LR
+    page[Web page] --> app
+    other[Other services] --> app
+    app["app.py<br>key, size, parameters"] --> converter["converter.py<br>image to SVG"]
+```
+
+## Parts
+
+| File | Role |
+|---|---|
+| `converter.py` | All the image work, with no web code: `convert(data, colors, cut_background)` returns SVG text. Also the command line tool. |
+| `app.py` | The FastAPI service: serves the page and the API, checks keys and sizes, reports errors. No image work. |
+| `static/index.html` | The web page, in plain HTML and JavaScript. It calls the API like any other client. |
+| `API.md` | The API guide. `app.py` reads it at start-up and shows it at `/docs`. |
+| `test_converter.py`, `test_app.py` | Tests of the conversion and of the API. |
+| `requirements.txt`, `requirements-dev.txt` | Pinned libraries to run, and to test. |
+| `run.sh` | Starts the service locally, installing it on first use. |
+| `.python-version` | Python 3.12, for Vercel and uv. |
+| `docs/` | Images used in the README. |
+| `samples/` | The owner's test artwork. Never committed. |
+
+## A request
+
+1. `app.py` receives the file and the parameters, and checks the key if keys are on.
+2. It refuses files over the upload limit.
+3. `convert` runs in a worker thread, so a slow conversion does not block other requests.
+4. A `ConversionError` becomes a `422` with its message.
+5. The SVG is streamed back in pieces, because Vercel limits the size of a response that is
+   not streamed.
+
+## The conversion
+
+The tracing library, [VTracer](https://github.com/visioncortex/vtracer), handles partial
+transparency poorly. So pixel2svg first reduces the image to a few flat layers, each with
+one colour and opacity, and VTracer only traces the shape of each layer.
+
+| Step | Function | What happens |
+|---|---|---|
+| 1 | `_load` | Read the file, turn it upright, and make it RGBA. |
+| 2 | `_cut_background` | Optional. Make the plain area touching the edges transparent. |
+| 3 | `_palette` | Pick the main colours. |
+| 4 | `convert` | Enlarge a small image, up to 8 times, towards 2048 pixels, so curves come out smooth. Images longer than about 1365 pixels are not enlarged. |
+| 5 | `_classify` | Give each pixel to a colour, or leave it transparent. |
+| 6 | `_remove_fringes` | Move blended edge pixels from a wrong third colour to a neighbour. |
+| 7 | `convert` | Smooth away slivers, only in enlarged images. |
+| 8 | `_layers` | Order the layers from the largest area up. |
+| 9 | `_trace`, `_paint` | Trace each layer into cubic Béziers and write it as one SVG group. |
+
+The SVG keeps the image's own width and height. Its `viewBox` is in enlarged pixels.
+
+## Rules a change must not break
+
+- **Compare colours premultiplied by opacity.** Otherwise the hidden colour of invisible
+  pixels counts.
+- **Translucent layers never overlap.** Stacked opacity would add up and darken them.
+- **Opaque layers reach under the layers above them,** so that no hairline gaps show. Stray
+  pixels join only the bottom layer, where they cannot bump an outline.
+- **Do not smooth images at original size.** It erases thin lines.
+- **`ConversionError` messages are shown to users.** Keep them plain, with no internals.
+- **`app.py` needs `API.md` and `static/index.html` when it runs.** Without `API.md` it does
+  not start.
+- **`/api/v1` stays compatible,** and `/convert` keeps answering for older callers.
+- **The upload limit stays below the host's own,** so users get a readable message.
+
+## Deployment
+
+- Vercel finds the FastAPI app in `app.py`. There is no `vercel.json`.
+- A push to `main` deploys to production. To undo a release, revert the commit and push.
+- Vercel sets `VERCEL`, which lowers the upload limit. `API_KEYS` is the only setting an
+  operator adds: see [Configuration](README.md#configuration).
+- The project's assigned addresses are public. The separate address of each deployment
+  asks for a Vercel sign-in.
+
+The current live site is described in [HANDOVER.md](HANDOVER.md).
+
+## Checking a change
+
+Run the tests as described in [Contributing](README.md#contributing). The tests do not
+judge how a result looks, so after changing `converter.py`, convert a few images and look.

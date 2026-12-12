@@ -11,3 +11,5 @@
 - API for other services at `/api/v1`, documented in `API.md` and at `/docs`, with
   optional API keys. The old `/convert` address still answers.
 - Full README with an example and screenshot, and an MIT licence.
+- Architecture document, one list of limits and fixed bugs, and explanations of the
+  converter's tuned numbers.
