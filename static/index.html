@@ -80,7 +80,9 @@
       const response = await post(query, body);
       if (!response.ok) {
         const detail = (await response.json().catch(() => ({}))).detail;
-        const fallback = response.status === 413 ? "File is too large." : "Conversion failed (" + response.status + ").";
+        const fallback = response.status === 413 ? "File is too large."
+          : response.status === 429 ? "Too many conversions. Wait a minute, then try again."
+          : "Conversion failed (" + response.status + ").";
         throw new Error(typeof detail === "string" ? detail : fallback);
       }
       const svg = await response.blob();

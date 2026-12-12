@@ -97,6 +97,7 @@ Errors are JSON: `{"detail": "what went wrong"}`.
 | `401` | Keys are on and yours is missing or wrong. |
 | `413` | The file is larger than the upload limit. Far above it, the host refuses the upload itself, and the body is plain text, not JSON. |
 | `422` | Not a readable PNG, JPEG or WebP image; more pixels than the limit; fully transparent; or a missing or invalid parameter. |
+| `429` | Too many requests from one address. The public site allows 10 conversions a minute per IP address. Wait a minute and try again. The body is plain text, and scripts on other websites see a network error instead of the status. |
 | `5xx` | Unexpected failure or time-out. |
 
 ## Limits and behaviour

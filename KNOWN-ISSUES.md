@@ -34,8 +34,12 @@ This is the one place for both. Open problems and planned work are tracked as
 
 ### Service
 
-- There is no rate limit, and no API key unless `API_KEYS` is set
-  ([issue 1](https://github.com/moldovancsaba/pixel2svg/issues/1)).
+- The live site allows 10 conversions a minute from one IP address, then answers `429` for
+  the rest of that minute. People behind one shared address share the 10. This does not stop
+  someone who uses many addresses.
+- The limit is a rule in the host's firewall, not part of the code, so a copy hosted
+  elsewhere has no limit until you set one up.
+- No API key is asked for unless `API_KEYS` is set.
 - `/api/v1/health` answers `GET` only. A `HEAD` request gets `405`.
 
 ## Fixed bugs

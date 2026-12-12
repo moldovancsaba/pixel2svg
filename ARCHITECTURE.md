@@ -74,6 +74,8 @@ The SVG keeps the image's own width and height. Its `viewBox` is in enlarged pix
 - A push to `main` deploys to production. To undo a release, revert the commit and push.
 - Vercel sets `VERCEL`, which lowers the upload limit. `API_KEYS` is the only setting an
   operator adds: see [Configuration](README.md#configuration).
+- The rate limit is a Vercel Firewall rule on the project, not in the repository. It counts
+  every `POST`, so do not add a `POST` route that is not a conversion without changing it.
 - The project's assigned addresses are public. The separate address of each deployment
   asks for a Vercel sign-in.
 

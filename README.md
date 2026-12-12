@@ -156,7 +156,13 @@ deploys it:
 ### 3. Protect it
 
 A new site is open to anyone who knows its address, and their use counts against your
-account. To require a key, set `API_KEYS` (see [Configuration](#configuration)).
+account.
+
+- **Limit how often one visitor can convert.** On Vercel, open your project, then
+  **Firewall → Rules → New Rule**. Set the condition to method equals `POST`, the action to
+  **Rate Limit**, for example 10 requests in 60 seconds per IP address, then publish.
+  Vercel may charge for this.
+- **Or require a key:** set `API_KEYS` (see [Configuration](#configuration)).
 
 ### 4. Make it yours
 

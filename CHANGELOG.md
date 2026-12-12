@@ -13,3 +13,5 @@
 - Full README with an example and screenshot, and an MIT licence.
 - Architecture document, one list of limits and fixed bugs, and explanations of the
   converter's tuned numbers.
+- The live site limits each IP address to 10 conversions a minute, and the web page says
+  so when the limit is reached.
