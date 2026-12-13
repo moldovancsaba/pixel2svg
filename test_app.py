@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 import app as service
-from converter import DEFAULT_COLORS
+from converter import DEFAULT_COLORS, PRESETS
 
 
 def square():
@@ -48,6 +48,15 @@ class ApiTest(unittest.TestCase):
             self.assertIsInstance(response.json()["detail"], str)
         with mock.patch.object(service, "MAX_BYTES", 10):
             self.assertEqual(self.post().status_code, 413)
+
+    def test_takes_a_preset(self):
+        self.assertEqual(self.post(query="?preset=painting").status_code, 200)
+        self.assertEqual(self.post(query="?preset=photo&colors=16").status_code, 200)
+        self.assertEqual(self.post(query="?preset=oil").status_code, 422)
+        schema = self.client.get("/openapi.json").json()
+        parameters = schema["paths"]["/api/v1/convert"]["post"]["parameters"]
+        preset = next(p for p in parameters if p["name"] == "preset")
+        self.assertEqual(tuple(preset["schema"]["enum"]), PRESETS)
 
     def test_keys_are_required_once_set(self):
         os.environ["API_KEYS"] = "first, second"

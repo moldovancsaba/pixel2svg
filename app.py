@@ -3,6 +3,7 @@
 import os
 import secrets
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Security, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -23,7 +24,7 @@ GUIDE = (ROOT / "API.md").read_text(encoding="utf-8").split("\n", 1)[1]
 
 app = FastAPI(
     title="pixel2svg API",
-    version="1.1.0",
+    version="1.2.0",
     summary="Convert PNG, JPEG and WebP images to SVG made of cubic Bézier paths.",
     description=GUIDE,
 )
@@ -107,12 +108,17 @@ def convert_image(
     cut_background: bool = Query(
         False, description="Remove a plain background that touches the image edges."
     ),
+    preset: Literal["flat", "painting", "photo"] = Query(
+        "flat",
+        description="Kind of picture: flat artwork, a painting or drawing (ignores colors), "
+        "or a photo of an object.",
+    ),
 ):
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(413, f"File is larger than {MAX_MB} MB.")
     try:
-        svg = convert(data, colors, cut_background)
+        svg = convert(data, colors, cut_background, preset)
     except ConversionError as error:
         raise HTTPException(422, str(error)) from error
     # Sent in pieces: Vercel caps the size of a response that is not streamed.

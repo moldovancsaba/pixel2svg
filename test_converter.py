@@ -130,6 +130,35 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(out[50, 50, 3], 255)  # the square moved to the top
         self.assertEqual(out[150, 50, 3], 0)
 
+    def test_painting_preset_keeps_many_shades_at_the_original_size(self):
+        image = Image.new("RGB", (400, 240), (238, 232, 214))
+        draw = ImageDraw.Draw(image)
+        colours = [(200, 40, 40), (30, 110, 190), (60, 150, 70), (240, 190, 20), (120, 60, 150)]
+        for number, colour in enumerate(colours):
+            draw.ellipse((20 + number * 75, 80, 80 + number * 75, 160), fill=colour)
+        svg = convert(png(image), colors=2, preset="painting")  # colors is ignored
+        self.assertIn('width="400" height="240"', svg)
+        out = render(svg)
+        for number, colour in enumerate(colours):
+            self.assertLess(np.abs(out[120, 50 + number * 75, :3] - colour).max(), 12)
+
+    def test_painting_preset_keeps_transparency(self):
+        out = render(convert(png(ring((20, 60, 200, 255))), preset="painting"))
+        self.assertEqual(out[100, 100, 3], 0)
+        self.assertEqual(out[100, 30, 3], 255)
+
+    def test_photo_preset_trims_the_rim_of_a_cut_out(self):
+        image = Image.new("RGBA", (200, 200))
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((40, 40, 159, 159), fill=(250, 250, 250, 255))  # old background
+        draw.rectangle((42, 42, 157, 157), fill=(20, 60, 200, 255))
+        self.assertIn('fill="#fafafa"', convert(png(image), colors=16))
+        self.assertNotIn('fill="#fafafa"', convert(png(image), colors=16, preset="photo"))
+
+    def test_rejects_an_unknown_preset(self):
+        with self.assertRaises(ConversionError):
+            convert(png(ring((0, 0, 0, 255))), preset="oil")
+
     def test_rejects_bad_input(self):
         for data in (b"junk", png(Image.new("RGBA", (10, 10)))):
             with self.assertRaises(ConversionError):

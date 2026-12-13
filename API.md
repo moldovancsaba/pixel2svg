@@ -24,6 +24,7 @@ string.
 |---|---|---|---|
 | `colors` | integer, 1–64 | `24` | Most colour layers to produce. Fewer gives a smaller, flatter SVG. |
 | `cut_background` | `true` or `false` | `false` | Remove a plain background that touches the image edges. Enclosed areas of the same colour stay. |
+| `preset` | `flat`, `painting` or `photo` | `flat` | Kind of picture. `painting` is for paintings and drawings on paper: it keeps as many shades as it needs and ignores `colors`. `photo` is for a photo of an object: it smooths grain and tidies the edge of a cut-out; try `colors=16`. |
 
 On success the response is `200` with `Content-Type: image/svg+xml`. The SVG's width and
 height match the image in pixels. Photos stored sideways are turned the right way up.

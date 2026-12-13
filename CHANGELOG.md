@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-13)
+
+- New `preset` option, also on the web page: `painting` for paintings and drawings on
+  paper, `photo` for photos of objects. The default, `flat`, converts as before.
+  Painting and photo results are traced at 1600 and 2048 pixels at most.
+
 ## 1.1.0 (2026-12-13)
 
 - The default is 24 colour layers, up from 16, so small details keep their own colour.

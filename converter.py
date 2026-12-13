@@ -3,6 +3,9 @@
 The tracer (vtracer) is poor with partial alpha: soft edges turn ragged and
 translucent areas turn solid. So the image is first reduced here to a few flat
 layers, each with a colour and an opacity, and vtracer only traces 1-bit masks.
+
+Paintings are the exception: they have hundreds of shades, so the "painting" preset lets
+vtracer group the colours itself.
 """
 
 import argparse
@@ -26,50 +29,118 @@ MAX_SCALE = 8
 MERGE_DISTANCE = 32  # colours closer than this (RGBA, 0-255) become one
 FLAT_STEP = 8  # neighbours differing by no more than this are the same area
 BACKGROUND_TOLERANCE = 12  # how far a background pixel may be from its colour
+# Flat artwork; paintings and drawings on paper; a photo of an object. The last two were
+# tuned on nine paintings and eight product photos (ARCHITECTURE.md, "Presets").
+PRESETS = ("flat", "painting", "photo")
+PAINTING_SIDE = 1600  # longest side traced: brush strokes stay, paper grain does not
+PHOTO_SIDE = 2048
 
 
 class ConversionError(ValueError):
     """The input cannot be converted; the message is safe to show to a user."""
 
 
-def convert(data: bytes, colors: int = DEFAULT_COLORS, cut_background: bool = False) -> str:
+def convert(
+    data: bytes, colors: int = DEFAULT_COLORS, cut_background: bool = False, preset: str = "flat"
+) -> str:
     """Return an SVG for the image, using at most `colors` colour layers.
 
     With `cut_background`, a plain background around the artwork is removed first.
+    `preset` is one of PRESETS. "painting" keeps as many shades as it needs and ignores
+    `colors`.
     """
+    if preset not in PRESETS:
+        raise ConversionError("Unknown preset: use flat, painting or photo.")
     image = _load(data)
     if cut_background:
         image = _cut_background(image)
     width, height = image.size
+    if preset == "painting":
+        return _cluster(image, width, height)
+    photo = preset == "photo"
+    if photo:
+        image = _prepare_photo(image)
+    traced_width, traced_height = image.size
     palette = _palette(_premultiply(np.asarray(image)), min(max(colors, 1), MAX_COLORS))
 
-    scale = max(1, min(MAX_SCALE, round(TRACE_SIDE / max(width, height))))
+    scale = max(1, min(MAX_SCALE, round(TRACE_SIDE / max(traced_width, traced_height))))
     if scale > 1:
-        image = image.resize((width * scale, height * scale), Image.BICUBIC)
+        image = image.resize((traced_width * scale, traced_height * scale), Image.BICUBIC)
     pixels = _premultiply(np.asarray(image))
     labels = _classify(pixels, palette)
-    reach = max(scale + 3, max(width, height) // 400)  # about one blurred edge
+    reach = max(scale + 3, max(traced_width, traced_height) // 400)  # about one blurred edge
     supported = _remove_fringes(pixels, palette, labels, reach)
     # An odd window about one original pixel wide. It removes slivers of a wrong colour,
-    # but at original size it would erase hairlines.
-    if scale > 1:
-        smoothed = Image.fromarray(labels).filter(ImageFilter.ModeFilter(scale | 1))
+    # but at original size it would erase hairlines. A photo has grain instead of
+    # hairlines, so it is always smoothed.
+    if scale > 1 or photo:
+        smoothed = Image.fromarray(labels).filter(ImageFilter.ModeFilter(max(scale | 1, 5 if photo else 1)))
         labels = np.asarray(smoothed)
 
     groups = []
     for mask, color in _layers(labels, palette, supported):
         # Drops patches under speckle x speckle pixels. Keep it low: thin slanted lines
         # are chains of tiny patches.
-        paths = _trace(mask, speckle=max(2, scale))
+        paths = _trace(mask, speckle=max(6 if photo else 2, scale))
         if paths:
             groups.append(f"<g {_paint(color)}>\n" + "\n".join(paths) + "\n</g>")
     if not groups:
         raise ConversionError("Nothing to trace: the image is fully transparent.")
 
+    return _document(width, height, traced_width * scale, traced_height * scale, groups)
+
+
+def _document(width: int, height: int, view_width: int, view_height: int, parts: list[str]) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width * scale} {height * scale}">\n' + "\n".join(groups) + "\n</svg>\n"
+        f'viewBox="0 0 {view_width} {view_height}">\n' + "\n".join(parts) + "\n</svg>\n"
     )
+
+
+def _median(image: Image.Image, size: int) -> Image.Image:
+    """Smooth grain out of the colours; the alpha channel stays as it is."""
+    red, green, blue, alpha = image.split()
+    smooth = [c.filter(ImageFilter.MedianFilter(size)) for c in (red, green, blue)]
+    return Image.merge("RGBA", [*smooth, alpha])
+
+
+def _shrink(image: Image.Image, side: int) -> Image.Image:
+    """A copy no longer than `side`."""
+    small = image.copy()
+    small.thumbnail((side, side), Image.LANCZOS)
+    return small
+
+
+def _prepare_photo(image: Image.Image) -> Image.Image:
+    """Ready an object photo: bounded size, clean cut-out edge, less grain."""
+    image = _shrink(image, PHOTO_SIDE)
+    alpha = image.getchannel("A")
+    if alpha.getextrema()[0] < 255:  # a cut-out: pull its edge in past the old background
+        hard = alpha.point(lambda a: 255 if a > 127 else 0)
+        image.putalpha(hard.filter(ImageFilter.MinFilter(5)))
+    return _median(image, 3)
+
+
+def _cluster(image: Image.Image, width: int, height: int) -> str:
+    """Trace a painting: vtracer groups the shades and stacks them."""
+    image = _shrink(image, PAINTING_SIDE)
+    alpha = image.getchannel("A").point(lambda a: 255 if a > 127 else 0)
+    if not alpha.getbbox():
+        raise ConversionError("Nothing to trace: the image is fully transparent.")
+    image.putalpha(alpha)
+    image = _median(image, 3)
+    config = vtracer.Config(
+        clustering="color-cluster",
+        hierarchical="stacked",
+        mode="spline",
+        filter_speckle=10,  # drops dabs under 10 x 10 pixels
+        color_precision=6,
+        layer_difference=32,  # shades closer than this share a shape
+        path_precision=1,
+        simplify=1.0,
+    )
+    svg = vtracer.convert_pixels(image.tobytes(), image.width, image.height, config)
+    return _document(width, height, image.width, image.height, re.findall(r"<path [^>]*/>", svg))
 
 
 def _load(data: bytes) -> Image.Image:
@@ -340,10 +411,11 @@ if __name__ == "__main__":
     parser.add_argument("output")
     parser.add_argument("colors", nargs="?", type=int, default=DEFAULT_COLORS)
     parser.add_argument("--cut-background", action="store_true")
+    parser.add_argument("--preset", choices=PRESETS, default="flat")
     args = parser.parse_args()
     with open(args.input, "rb") as source:
         try:
-            result = convert(source.read(), args.colors, args.cut_background)
+            result = convert(source.read(), args.colors, args.cut_background, args.preset)
         except ConversionError as error:
             sys.exit(str(error))
     with open(args.output, "w") as target:

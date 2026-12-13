@@ -109,7 +109,7 @@ from pathlib import Path
 
 from converter import convert
 
-svg = convert(Path("logo.png").read_bytes(), colors=24, cut_background=False)
+svg = convert(Path("logo.png").read_bytes(), colors=24, cut_background=False, preset="flat")
 Path("logo.svg").write_text(svg, encoding="utf-8")
 ```
 

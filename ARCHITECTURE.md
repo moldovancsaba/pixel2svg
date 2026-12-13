@@ -14,7 +14,7 @@ flowchart LR
 
 | File | Role |
 |---|---|
-| `converter.py` | All the image work, with no web code: `convert(data, colors, cut_background)` returns SVG text. Also the command line tool. |
+| `converter.py` | All the image work, with no web code: `convert(data, colors, cut_background, preset)` returns SVG text. Also the command line tool. |
 | `app.py` | The FastAPI service: serves the page and the API, checks keys and sizes, reports errors. No image work. |
 | `static/index.html` | The web page, in plain HTML and JavaScript. It calls the API like any other client. |
 | `API.md` | The API guide. `app.py` reads it at start-up and shows it at `/docs`. |
@@ -53,6 +53,19 @@ one colour and opacity, and VTracer only traces the shape of each layer.
 | 9 | `_trace`, `_paint` | Trace each layer into cubic Béziers and write it as one SVG group. |
 
 The SVG keeps the image's own width and height. Its `viewBox` is in enlarged pixels.
+
+## Presets
+
+The steps above are the `flat` preset, made for flat artwork. Two more were tuned on nine
+paintings and eight product photos:
+
+| Preset | What changes | Why |
+|---|---|---|
+| `painting` | Longest side 1600, 3 pixel median, then VTracer groups the colours itself (`_cluster`: speckle 10, colour precision 6, layer difference 32). Steps 3 to 9 are not used. | A painting has hundreds of shades. A palette of 24 turned them into tens of thousands of crumbs, and 8 lost whole colours. |
+| `photo` | Longest side 2048, 3 pixel median, the edge of a cut-out trimmed by 2 pixels, labels smoothed with a 5 pixel window, speckle 6. | Grain makes crumbs; the mask of a cut-out carries a rim of the old background. |
+
+Paintings still need their sheet cropped out of the photo first, and product photos their
+background removed. This service only removes a plain background (`cut_background`).
 
 ## Picking the colours
 

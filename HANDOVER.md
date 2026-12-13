@@ -6,7 +6,8 @@ Date: 2026-12-13
 
 - Live at <https://pixel2svg-app.vercel.app>: web page and API (`/api/v1`, see
   [API.md](API.md)). The command line tool works from a copy of the repository.
-- Version 1.1.0. Conversions use up to 24 colours unless asked otherwise.
+- Version 1.2.0. Conversions use up to 24 colours unless asked otherwise. `preset` picks
+  settings for paintings or object photos.
 - The repository is public, under the MIT licence.
 - Hosted on Vercel, team `narimato`, project `pixel2svg`. A push to `main` goes live only
   after the GitHub check "Unit tests" passes. The setting is in Vercel: project → Settings →
