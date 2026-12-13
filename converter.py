@@ -19,6 +19,8 @@ from PIL import Image, ImageFilter, ImageOps
 # judge looks, so after changing one, convert some images and look.
 MAX_PIXELS = 4096 * 4096
 MAX_COLORS = 64
+# Simple pictures use fewer. At 16, rich artwork ran out of colours before its small details.
+DEFAULT_COLORS = 24
 TRACE_SIDE = 2048  # small images are upscaled towards this, for smoother curves
 MAX_SCALE = 8
 MERGE_DISTANCE = 32  # colours closer than this (RGBA, 0-255) become one
@@ -30,7 +32,7 @@ class ConversionError(ValueError):
     """The input cannot be converted; the message is safe to show to a user."""
 
 
-def convert(data: bytes, colors: int = 16, cut_background: bool = False) -> str:
+def convert(data: bytes, colors: int = DEFAULT_COLORS, cut_background: bool = False) -> str:
     """Return an SVG for the image, using at most `colors` colour layers.
 
     With `cut_background`, a plain background around the artwork is removed first.
@@ -336,7 +338,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="PNG, JPEG or WebP image to Bezier SVG.")
     parser.add_argument("input")
     parser.add_argument("output")
-    parser.add_argument("colors", nargs="?", type=int, default=16)
+    parser.add_argument("colors", nargs="?", type=int, default=DEFAULT_COLORS)
     parser.add_argument("--cut-background", action="store_true")
     args = parser.parse_args()
     with open(args.input, "rb") as source:

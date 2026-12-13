@@ -17,9 +17,8 @@ This is the one place for both. Open problems and planned work are tracked as
 ### Result
 
 - Gradients, soft shadows and textures become bands of flat colour.
-- At the default 16 colours, a small area with its own colour can take a neighbouring
-  colour. Raise **Max colours**
-  ([issue 2](https://github.com/moldovancsaba/pixel2svg/issues/2)).
+- A picture with very many colours can still lose a small area to a neighbouring colour.
+  Raise **Max colours** above the default of 24.
 - Lines 1 pixel wide with soft edges can be partly lost.
 - **Remove plain background** removes only the plain area that touches the image edges.
   Shadows, and areas enclosed by the artwork, stay.
@@ -27,10 +26,10 @@ This is the one place for both. Open problems and planned work are tracked as
 
 ### Speed and memory
 
-- On the live site, a 3.4 megapixel picture took 17 seconds at 16 colours and 26 seconds
-  at 32. Give a client at least 120 seconds.
-- The worst case measured, 4096 × 4096 pixels of random noise, took 28 seconds and 1.9 GB
-  of memory on a Mac.
+- On the live site at the default 24 colours, a 3.4 megapixel picture took 23 seconds and
+  a 4096 × 4096 one took 2 minutes. More colours take longer. Give a client at least 180
+  seconds.
+- The most memory measured was 2.1 GB, for 4096 × 4096 pixels of random noise on a Mac.
 
 ### Service
 
@@ -44,7 +43,7 @@ This is the one place for both. Open problems and planned work are tracked as
 
 ## Fixed bugs
 
-All fixed on 2026-12-12. A test name means a test now guards the fix.
+Fixed on 2026-12-12 and 13. A test name means a test now guards the fix.
 
 | What went wrong | Why | Fix | Test |
 |---|---|---|---|
@@ -57,4 +56,5 @@ All fixed on 2026-12-12. A test name means a test now guards the fix.
 | A 16-bit grey PNG came out all white | Reducing it to 8 bits clipped every value | Keep the high byte | `test_reads_16_bit_grey` |
 | A crafted PNG with a huge text block caused a server error | The error it raised was not caught | It is refused like any unreadable file | none, checked by hand |
 | A JPEG from a phone was refused | Only PNG was accepted | Accept JPEG and WebP | `test_reads_jpeg_the_way_up_it_was_taken` |
+| A small green figure came out blue | Widespread areas, several in near-identical shades, took all 16 colours | The default is now 24 | `test_default_keeps_a_small_area_among_many_colours` |
 | An open web page showed "Not Found" | `/convert` was removed while open pages still called it | The address answers again | `test_old_address_still_works_but_is_not_advertised` |

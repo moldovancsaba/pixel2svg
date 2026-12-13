@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 import app as service
+from converter import DEFAULT_COLORS
 
 
 def square():
@@ -62,6 +63,11 @@ class ApiTest(unittest.TestCase):
         os.environ["API_KEYS"] = "first"
         self.assertEqual(self.client.post("/convert", files=files).status_code, 401)
         self.assertNotIn("/convert", self.client.get("/openapi.json").json()["paths"])
+
+    def test_page_starts_at_the_same_colour_count_as_the_api(self):
+        page = self.client.get("/").text
+        self.assertIn(f'max="64" value="{DEFAULT_COLORS}"', page)
+        self.assertIn(f'for="colors">{DEFAULT_COLORS}</output>', page)
 
     def test_publishes_its_specification(self):
         spec = self.client.get("/openapi.json").json()

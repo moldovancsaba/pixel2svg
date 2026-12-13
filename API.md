@@ -22,7 +22,7 @@ string.
 
 | Query parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `colors` | integer, 1–64 | `16` | Most colour layers to produce. Fewer gives a smaller, flatter SVG. |
+| `colors` | integer, 1–64 | `24` | Most colour layers to produce. Fewer gives a smaller, flatter SVG. |
 | `cut_background` | `true` or `false` | `false` | Remove a plain background that touches the image edges. Enclosed areas of the same colour stay. |
 
 On success the response is `200` with `Content-Type: image/svg+xml`. The SVG's width and
@@ -42,9 +42,9 @@ import requests
 with open("photo.jpg", "rb") as image:
     response = requests.post(
         "https://pixel2svg-app.vercel.app/api/v1/convert",
-        params={"colors": 16, "cut_background": "true"},
+        params={"colors": 24, "cut_background": "true"},
         files={"file": image},
-        timeout=120,
+        timeout=180,
     )
 if not response.ok:
     raise RuntimeError(f"{response.status_code}: {response.text}")
@@ -60,10 +60,10 @@ import { readFile, writeFile } from "node:fs/promises";
 const body = new FormData();
 body.append("file", new Blob([await readFile("logo.png")]), "logo.png");
 
-const response = await fetch("https://pixel2svg-app.vercel.app/api/v1/convert?colors=16", {
+const response = await fetch("https://pixel2svg-app.vercel.app/api/v1/convert?colors=24", {
   method: "POST",
   body,
-  signal: AbortSignal.timeout(120_000),
+  signal: AbortSignal.timeout(180_000),
 });
 if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
 await writeFile("logo.svg", await response.text());
@@ -105,7 +105,7 @@ Errors are JSON: `{"detail": "what went wrong"}`.
 Size limits, speed and known problems are listed in
 [Known limits and fixed bugs](https://github.com/moldovancsaba/pixel2svg/blob/main/KNOWN-ISSUES.md).
 
-- Allow a client time-out of 120 seconds.
+- Allow a client time-out of 180 seconds.
 - `/api/v1` stays backwards compatible. A breaking change would get a new version number.
 
 ## Hosting it yourself

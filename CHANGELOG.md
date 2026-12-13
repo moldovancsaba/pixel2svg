@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13
+
+- The default is 24 colour layers, up from 16, so small details keep their own colour.
+  Richer pictures now give larger files and take longer.
+
 ## 2026-12-12
 
 - First version: web page, HTTP API and command line tool.

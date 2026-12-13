@@ -74,6 +74,16 @@ class ConvertTest(unittest.TestCase):
         draw.ellipse((780, 780, 820, 820), fill=(240, 115, 100, 255))  # 0.07%
         self.assertIn('fill="#f07364"', convert(png(image)))
 
+    def test_default_keeps_a_small_area_among_many_colours(self):
+        image = Image.new("RGB", (900, 600))
+        draw = ImageDraw.Draw(image)
+        large = [(r, g, b) for r in (0, 120, 240) for g in (0, 120, 240) for b in (0, 120)]
+        for i, colour in enumerate(large):  # 18 large areas, more than 16 can hold
+            x, y = i % 6 * 150, i // 6 * 200
+            draw.rectangle((x, y, x + 149, y + 199), fill=colour)
+        draw.rectangle((420, 270, 449, 299), fill=(60, 200, 160))
+        self.assertIn('fill="#3cc8a0"', convert(png(image)))
+
     def test_keeps_hairlines_in_large_images(self):
         image = Image.new("RGBA", (2000, 2000))
         draw = ImageDraw.Draw(image)

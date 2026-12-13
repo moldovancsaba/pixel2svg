@@ -109,7 +109,7 @@ from pathlib import Path
 
 from converter import convert
 
-svg = convert(Path("logo.png").read_bytes(), colors=16, cut_background=False)
+svg = convert(Path("logo.png").read_bytes(), colors=24, cut_background=False)
 Path("logo.svg").write_text(svg, encoding="utf-8")
 ```
 
@@ -223,6 +223,7 @@ usually do. If you run it yourself, your images stay on your computer.
 | `Image is too large (limit is 4096 x 4096).` | Scale the image down. |
 | `Nothing to trace: the image is fully transparent.` | Check the file. If you ticked **Remove plain background**, untick it: the image may be one plain colour. |
 | Flat bands where you expected smooth shading | That is how tracing works. Raise **Max colours**. |
+| A small detail has the wrong colour | Raise **Max colours**. |
 | The background is still there | Only a plain background that touches the edges is removed. |
 | `./run.sh` fails while installing | Install [uv](https://docs.astral.sh/uv/), or make sure `python3` is 3.12 or newer. |
 | `Address already in use` | Choose another port: `PORT=8001 ./run.sh`. |

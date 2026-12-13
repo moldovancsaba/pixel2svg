@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
-from converter import MAX_COLORS, ConversionError, convert
+from converter import DEFAULT_COLORS, MAX_COLORS, ConversionError, convert
 
 # Vercel refuses request bodies over 4.5 MB before they reach the app.
 MAX_MB = 4 if os.getenv("VERCEL") else 20
@@ -103,7 +103,7 @@ def convert_image(
     file: UploadFile = File(
         description=f"PNG, JPEG or WebP, up to {MAX_MB} MB and 4096 × 4096 pixels."
     ),
-    colors: int = Query(16, ge=1, le=MAX_COLORS, description="Most colour layers to produce."),
+    colors: int = Query(DEFAULT_COLORS, ge=1, le=MAX_COLORS, description="Most colour layers to produce."),
     cut_background: bool = Query(
         False, description="Remove a plain background that touches the image edges."
     ),
