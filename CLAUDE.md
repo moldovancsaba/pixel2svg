@@ -29,6 +29,9 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 .venv/bin/python -m unittest
 ```
 
+GitHub runs the same tests on every push, and the live site takes a new version only when
+they pass.
+
 After changing `converter.py`, also convert an image and look at the result:
 
 ```sh

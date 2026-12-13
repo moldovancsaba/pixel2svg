@@ -146,7 +146,9 @@ cd pixel2svg
 2. Choose **Add New → Project** and import your fork.
 3. Press **Deploy**. No settings need changing.
 
-After that, every push to `main` updates your site.
+After that, every push to `main` updates your site. To update it only when the tests pass,
+enable **Actions** on your fork, then in Vercel open your project's **Settings → Build and
+Deployment → Deployment Checks**, add a **GitHub** check and choose **Unit tests**.
 
 To skip the fork step, this button copies the project into your GitHub account and
 deploys it:
@@ -244,7 +246,7 @@ Bug reports and improvements are welcome. Open an
 [issue](https://github.com/moldovancsaba/pixel2svg/issues), or fork the project, make your
 change on a branch and open a pull request. The open issues are the list of work to do.
 
-Run the tests first:
+GitHub runs the tests on every push and pull request. Run them yourself first:
 
 ```bash
 uv pip install --python .venv/bin/python -r requirements-dev.txt

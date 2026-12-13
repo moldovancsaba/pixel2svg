@@ -8,8 +8,9 @@ Date: 2026-12-13
   [API.md](API.md)). The command line tool works from a copy of the repository.
 - Version 1.1.0. Conversions use up to 24 colours unless asked otherwise.
 - The repository is public, under the MIT licence.
-- Hosted on Vercel, team `narimato`, project `pixel2svg`. A push to `main` deploys to
-  production.
+- Hosted on Vercel, team `narimato`, project `pixel2svg`. A push to `main` goes live only
+  after the GitHub check "Unit tests" passes. The setting is in Vercel: project → Settings →
+  Build and Deployment → Deployment Checks.
 - Rate limit: 10 conversions a minute per IP address. It is the Vercel Firewall rule
   "Limit conversions" (project → Firewall → Configure), which counts every `POST`. Change or
   switch it off there. Vercel bills it per allowed request (under $1 per million).

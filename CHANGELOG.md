@@ -5,6 +5,8 @@
 - The default is 24 colour layers, up from 16, so small details keep their own colour.
   Richer pictures now give larger files and take longer.
 - Tests for three earlier fixes that had none.
+- GitHub runs the tests on every change, and the live site takes a new version only when
+  they pass.
 
 ## 1.0.0 (2026-12-12)
 

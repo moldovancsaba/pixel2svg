@@ -101,7 +101,10 @@ and closer to the original, at the cost of larger files.
 ## Deployment
 
 - Vercel finds the FastAPI app in `app.py`. There is no `vercel.json`.
-- A push to `main` deploys to production. To undo a release, revert the commit and push.
+- A push to `main` is built at once but goes live only when the GitHub check **Unit tests**
+  passes (a Vercel Deployment Check). A version that fails stays staged and the live site
+  keeps the previous one. **Force Promote** on the deployment's page releases it anyway.
+  To undo a release, revert the commit and push.
 - Vercel sets `VERCEL`, which lowers the upload limit. `API_KEYS` is the only setting an
   operator adds: see [Configuration](README.md#configuration).
 - The rate limit is a Vercel Firewall rule on the project, not in the repository. It counts
