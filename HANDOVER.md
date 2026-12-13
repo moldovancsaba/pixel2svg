@@ -1,11 +1,12 @@
 # Handover
 
-Date: 2026-12-12
+Date: 2026-12-13
 
 ## State
 
 - Live at <https://pixel2svg-app.vercel.app>: web page and API (`/api/v1`, see
   [API.md](API.md)). The command line tool works from a copy of the repository.
+- Version 1.1.0. Conversions use up to 24 colours unless asked otherwise.
 - The repository is public, under the MIT licence.
 - Hosted on Vercel, team `narimato`, project `pixel2svg`. A push to `main` deploys to
   production.

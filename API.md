@@ -106,7 +106,12 @@ Size limits, speed and known problems are listed in
 [Known limits and fixed bugs](https://github.com/moldovancsaba/pixel2svg/blob/main/KNOWN-ISSUES.md).
 
 - Allow a client time-out of 180 seconds.
-- `/api/v1` stays backwards compatible. A breaking change would get a new version number.
+- `/api/v1` keeps its parameters and response formats. A breaking change would get a new
+  path, such as `/api/v2`.
+- Results can differ between versions, for example when a default changes, so send `colors`
+  if you depend on it. `/docs` shows the version, and the
+  [changelog](https://github.com/moldovancsaba/pixel2svg/blob/main/CHANGELOG.md) says what
+  changed.
 
 ## Hosting it yourself
 

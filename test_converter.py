@@ -1,11 +1,13 @@
 """Run: .venv/bin/python -m unittest (needs requirements-dev.txt)."""
 
 import io
+import struct
 import unittest
+import zlib
 
 import numpy as np
 import resvg_py
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from converter import ConversionError, convert
 
@@ -92,6 +94,29 @@ class ConvertTest(unittest.TestCase):
         out = render(convert(png(image)))
         self.assertGreater(out[500, 200:1800, 3].mean(), 250)
         self.assertGreater(out[1050, 996:1005, 3].max(), 250)
+
+    def test_blurred_edges_do_not_pick_up_a_third_colour(self):
+        image = Image.new("RGB", (1600, 1600), "white")  # too large to be enlarged and smoothed
+        ImageDraw.Draw(image).polygon([(0, 0), (700, 0), (900, 1600), (0, 1600)], fill="black")
+        image = image.filter(ImageFilter.GaussianBlur(1.5))
+        ImageDraw.Draw(image).rectangle((1200, 100, 1500, 400), fill=(128, 128, 128))  # grey elsewhere
+        along_edge = render(convert(png(image)))[500:, :1100, 0]
+        self.assertLess((np.abs(along_edge - 128) < 40).sum(), 1000)  # over 3000 without the fix
+
+    def test_the_faint_tail_of_a_soft_edge_is_not_a_colour(self):
+        image = Image.new("RGBA", (1600, 1600))
+        ImageDraw.Draw(image).rectangle((20, 20, 1220, 1220), fill=(20, 40, 90, 255))
+        spot = Image.new("RGBA", image.size)
+        ImageDraw.Draw(spot).ellipse((1380, 1380, 1460, 1460), fill=(230, 60, 60, 255))
+        image = Image.alpha_composite(image, spot.filter(ImageFilter.GaussianBlur(10)))
+        self.assertEqual(convert(png(image)).count("<g "), 2)  # a third, faint one without the fix
+
+    def test_refuses_a_text_block_too_large_to_unpack(self):
+        data = png(Image.new("RGBA", (8, 8), "red"))
+        body = b"zTXt" + b"note\x00\x00" + zlib.compress(b"a" * 2_000_000)
+        chunk = struct.pack(">I", len(body) - 4) + body + struct.pack(">I", zlib.crc32(body))
+        with self.assertRaises(ConversionError):
+            convert(data[:33] + chunk + data[33:])  # after the header block
 
     def test_reads_jpeg_the_way_up_it_was_taken(self):
         image = Image.new("RGB", (200, 100), "white")

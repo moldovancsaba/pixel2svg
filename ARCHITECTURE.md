@@ -54,6 +54,34 @@ one colour and opacity, and VTracer only traces the shape of each layer.
 
 The SVG keeps the image's own width and height. Its `viewBox` is in enlarged pixels.
 
+## Picking the colours
+
+`_palette` is the step that most decides how a result looks, so change it with care.
+
+1. Pixels fainter than about 3% opacity are ignored. A pixel unlike its neighbours is
+   mostly edge blending, so it counts a tenth.
+2. Pixels are grouped, 32 levels per channel. Each group's average colour is a candidate.
+3. The most common candidate is taken first. Then, one at a time, the most common
+   *popular* candidate that is not within `MERGE_DISTANCE` of a colour already taken.
+   Popular means 0.2% of the weighted pixels, or a small solid patch: 40 pixels (0.01% in
+   large images) that stay flat over a wider reach and are not faint.
+4. When no popular candidate is left but over 5% of the picture still matches badly, as in
+   photos and gradients, it goes on with candidates that are both common and far off.
+5. A few rounds of k-means refine the colours. Where one shade holds over half of a group,
+   that exact shade is kept.
+
+It stops at the colour limit. The default limit is `DEFAULT_COLORS` in `converter.py`. The
+page's slider repeats that number, and a test keeps the two equal.
+
+### Tried and rejected: forcing small details into 16 colours
+
+At 16 colours, a detailed cartoon used several on near-identical shades and none on a small
+green figure. We tried giving up one of two close shades for a clearly different colour,
+judging "different" with colour weighted above brightness, or in the Oklab colour space.
+Some variants kept the green, but they left blotches and speckles elsewhere, and the
+refinement in step 5 could drag the new colour back. Raising the default to 24 was cleaner
+and closer to the original, at the cost of larger files.
+
 ## Rules a change must not break
 
 - **Compare colours premultiplied by opacity.** Otherwise the hidden colour of invisible
@@ -65,7 +93,9 @@ The SVG keeps the image's own width and height. Its `viewBox` is in enlarged pix
 - **`ConversionError` messages are shown to users.** Keep them plain, with no internals.
 - **`app.py` needs `API.md` and `static/index.html` when it runs.** Without `API.md` it does
   not start.
-- **`/api/v1` stays compatible,** and `/convert` keeps answering for older callers.
+- **`/api/v1` keeps its parameters and response formats,** and `/convert` keeps answering
+  for older callers. When a default changes, raise the version in `app.py` and say so in
+  `CHANGELOG.md`.
 - **The upload limit stays below the host's own,** so users get a readable message.
 
 ## Deployment

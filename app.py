@@ -23,7 +23,7 @@ GUIDE = (ROOT / "API.md").read_text(encoding="utf-8").split("\n", 1)[1]
 
 app = FastAPI(
     title="pixel2svg API",
-    version="1.0.0",
+    version="1.1.0",
     summary="Convert PNG, JPEG and WebP images to SVG made of cubic Bézier paths.",
     description=GUIDE,
 )
