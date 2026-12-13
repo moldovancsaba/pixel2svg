@@ -5,3 +5,23 @@ __pycache__/
 .env.*
 samples/
 !.env.example
+
+# narimato: the iPhone app and its website
+**/build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.build/
+.swiftpm/
+*.xcresult
+narimato/engine/target/
+*.xcframework/
+node_modules/
+narimato/web/dist/
+.vercel/
+*.p8
+*.p12
+*.mobileprovision
+# The owner's artwork: copies made by web/art.py
+narimato/web/public/art/
+narimato/web/public/examples/

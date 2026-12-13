@@ -239,6 +239,7 @@ usually do. If you run it yourself, your images stay on your computer.
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Limits, and bugs that were fixed |
 | [CHANGELOG.md](CHANGELOG.md) | What changed |
 | [HANDOVER.md](HANDOVER.md) | The current state of the live site |
+| [narimato/](narimato/README.md) | The iPhone app, narimato.com: plan, design, website. [Handover for developers](narimato/docs/delivery.md) |
 
 ## Contributing
 

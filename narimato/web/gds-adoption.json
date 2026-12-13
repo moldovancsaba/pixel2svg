@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "gdsVersion": "7.2.0",
+  "productArchetype": "public",
+  "supportedEntryPoints": ["@sovereignsquad/gds/client", "@sovereignsquad/gds-theme/styles.css"],
+  "requiredContracts": ["PublicShell", "PageHeader", "SectionPanel", "ArticleShell"],
+  "localAdapters": [],
+  "approvedExceptions": [],
+  "compliance": {
+    "documentationPaths": ["README.md"],
+    "protectedSurfacePaths": ["src"],
+    "strictMode": true
+  },
+  "migrationStatus": "complete",
+  "owner": "narimato",
+  "lastReviewedAt": "2026-12-13"
+}

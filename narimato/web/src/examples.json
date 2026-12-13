@@ -1,0 +1,38 @@
+{
+  "family": {
+    "shapes": 1348,
+    "kilobytes": 514,
+    "ratio": 1.409,
+    "photoRatio": 1.779
+  },
+  "rocket": {
+    "shapes": 1548,
+    "kilobytes": 549,
+    "ratio": 1.485,
+    "photoRatio": 1.779
+  },
+  "monster": {
+    "shapes": 3760,
+    "kilobytes": 1725,
+    "ratio": 1.778,
+    "photoRatio": 1.779
+  },
+  "orange": {
+    "shapes": 503,
+    "kilobytes": 207,
+    "ratio": 0.948,
+    "photoRatio": 1.779
+  },
+  "padlock": {
+    "shapes": 434,
+    "kilobytes": 207,
+    "ratio": 1.295,
+    "photoRatio": 1.779
+  },
+  "mug": {
+    "shapes": 65,
+    "kilobytes": 46,
+    "ratio": 0.997,
+    "photoRatio": 1.779
+  }
+}
