@@ -12,13 +12,13 @@
   },
   "dependencies": {
     "@fontsource/inter": "5.3.2",
-    "@sovereignsquad/gds": "7.2.0",
+    "@sovereignsquad/gds": "7.18.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@sovereignsquad/gds-compliance": "7.2.0",
-    "@sovereignsquad/gds-eslint-config": "7.2.0",
+    "@sovereignsquad/gds-compliance": "7.18.0",
+    "@sovereignsquad/gds-eslint-config": "7.18.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

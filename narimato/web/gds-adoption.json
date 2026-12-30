@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "gdsVersion": "7.2.0",
+  "gdsVersion": "7.18.0",
   "productArchetype": "public",
-  "supportedEntryPoints": ["@sovereignsquad/gds/client", "@sovereignsquad/gds-theme/styles.css"],
+  "supportedEntryPoints": ["@sovereignsquad/gds/client"],
   "requiredContracts": ["PublicShell", "PageHeader", "SectionPanel", "ArticleShell"],
   "localAdapters": [],
   "approvedExceptions": [],
@@ -11,7 +11,7 @@
     "protectedSurfacePaths": ["src"],
     "strictMode": true
   },
-  "migrationStatus": "complete",
+  "migrationStatus": "governed",
   "owner": "narimato",
-  "lastReviewedAt": "2026-12-13"
+  "lastReviewedAt": "2026-12-30"
 }
