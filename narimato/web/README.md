@@ -2,7 +2,10 @@
 
 The home, privacy and support pages of the iPhone app. A static site built with the
 [General Design System](https://github.com/sovereignsquad/general-design-system). Its look
-([docs/brand.md](../docs/brand.md#look)) is set only in `src/theme/narimato.ts`.
+([docs/brand.md](../docs/brand.md#look)) is set only in `src/theme/narimato.ts`, a GDS brand theme:
+colours, corners and shadow steps are theme settings, and the browser bar colour is read from it at
+build time. The traced art behind the page, the header and the buttons, and the space for the fixed
+header after a jump to a section, are overrides in that file, because GDS has no setting for them.
 
 ```bash
 npm install

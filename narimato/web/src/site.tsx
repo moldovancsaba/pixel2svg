@@ -16,7 +16,7 @@ import {
   PublicShell,
   PublicSiteFooter,
 } from '@sovereignsquad/gds/client';
-import { narimatoTheme } from './theme/narimato';
+import { narimatoBrand } from './theme/narimato';
 
 export const CONVERTER_URL = 'https://pixel2svg-app.vercel.app';
 const CONTACT_EMAIL = 'moldovancsaba@gmail.com';
@@ -45,6 +45,7 @@ const pages = [
 function Site({ page, children }: { page: string; children: ReactNode }) {
   return (
     <PublicShell
+      headerBordered={false}
       brand={
         <Anchor href="/" underline="never">
           <GdsLogoLockup src="/art/icon-96.png" alt="" wordmark="narimato.com" />
@@ -74,7 +75,7 @@ function Site({ page, children }: { page: string; children: ReactNode }) {
 
 export function mount(page: string, content: ReactNode) {
   createRoot(document.getElementById('root')!).render(
-    <GdsProvider theme={narimatoTheme} forceColorScheme="dark">
+    <GdsProvider theme={narimatoBrand.mantineTheme} forceColorScheme="dark">
       <Site page={page}>{content}</Site>
     </GdsProvider>,
   );
